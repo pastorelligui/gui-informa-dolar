@@ -4,13 +4,17 @@ Portal responsivo de informações financeiras: câmbio, criptomoedas, ações b
 
 ## Recursos
 
-- Home editorial, com identidade visual própria e layout adaptado a desktop e mobile.
+- Home editorial em tema escuro, tipografia financeira, favicon próprio e layout adaptado a desktop e mobile.
 - Cotação de dólar, euro, libra, dólar canadense, iene, Bitcoin, Ethereum e Litecoin.
 - Gráficos de dólar, euro e Bitcoin com períodos de 7, 30 ou 90 registros históricos.
 - Ações B3 selecionadas (PETR4, VALE3, ITUB4 e MGLU3) quando disponibilizadas pela API.
 - Selic meta, IPCA mensal e IGP-M mensal, cada um identificado pela série e data de referência.
 - Feed de notícias do G1 Economia e conteúdo educativo.
 - Mensagens de erro e ausência de dados, navegação por âncoras e menu mobile.
+
+## Identidade visual e assets
+
+As quatro imagens editoriais são ilustrações geradas por IA e otimizadas em WebP. Não representam acontecimentos atuais nem fotos jornalísticas verificadas. O favicon e o símbolo do cabeçalho usam o mesmo monograma vetorial. Os arquivos CSS ficam separados do HTML para facilitar a manutenção.
 
 ## Tecnologias
 
