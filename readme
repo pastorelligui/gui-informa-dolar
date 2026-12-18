@@ -1,40 +1,47 @@
+# Gui Informa 2.0
 
-# 🚀 Apresentando o **Gui Informa** – Meu novo painel financeiro moderno e responsivo
+Portal responsivo de informações financeiras: câmbio, criptomoedas, ações brasileiras, indicadores econômicos e notícias.
 
-Nas últimas semanas dediquei algumas horas ao desenvolvimento de um projeto pessoal que sempre quis tirar do papel: um painel financeiro completo, responsivo e com visual premium, capaz de exibir **cotações de moedas e criptomoedas em tempo real**, tudo comparado ao Real Brasileiro (BRL).
+## Recursos
 
-Batizei o projeto de **Gui Informa**, e ele nasceu como um laboratório para explorar práticas modernas de front-end, visualização de dados e consumo de APIs públicas.
+- Home editorial em tema escuro, tipografia financeira, favicon próprio e layout adaptado a desktop e mobile.
+- Cotação de dólar, euro, libra, dólar canadense, iene, Bitcoin, Ethereum e Litecoin.
+- Gráficos de dólar, euro e Bitcoin com períodos de 7, 30 ou 90 registros históricos.
+- Ações B3 selecionadas (PETR4, VALE3, ITUB4 e MGLU3) quando disponibilizadas pela API.
+- Selic meta, IPCA mensal e IGP-M mensal, cada um identificado pela série e data de referência.
+- Feed de notícias do G1 Economia e conteúdo educativo.
+- Mensagens de erro e ausência de dados, navegação por âncoras e menu mobile.
 
----
+## Identidade visual e assets
 
-## ✨ O que o Gui Informa faz?
+As quatro imagens editoriais são ilustrações geradas por IA e otimizadas em WebP. Não representam acontecimentos atuais nem fotos jornalísticas verificadas. O favicon e o símbolo do cabeçalho usam o mesmo monograma vetorial. Os arquivos CSS ficam separados do HTML para facilitar a manutenção.
 
-🔹 **Cotações em tempo real**
-Dólar, Euro, Libra, Bitcoin, Ethereum e Litecoin — atualizados automaticamente a cada 30 segundos, sem recarregar a página.
+## Tecnologias
 
-🔹 **Gráfico interativo**
-Histórico dos últimos 30 dias do USD/BRL, utilizando Chart.js, com visual de área em gradiente.
+HTML, CSS e JavaScript sem dependência de build, Chart.js e Google Fonts.
 
-🔹 **Interface premium em Dark Mode**
-Inspirada em terminais financeiros como Bloomberg e Binance, com foco em leitura limpa e experiência moderna.
+### Fontes de dados
 
-🔹 **Totalmente responsivo**
-Pensado para desktop e mobile.
+| Fonte | Uso | Observações |
+| --- | --- | --- |
+| [AwesomeAPI](https://docs.awesomeapi.com.br/api-de-moedas) | Moedas, cripto e histórico | Preços e frequência dependem da disponibilidade e das regras da fonte. |
+| [brapi](https://brapi.dev/) | Ações da B3 | Plano gratuito pode limitar tickers, exigir token e oferecer dados com atraso. O site mostra indisponibilidade quando necessário. |
+| [Banco Central (SGS)](https://dadosabertos.bcb.gov.br/) | Selic meta (432), IPCA mensal (433), IGP-M mensal (189) | Séries têm referência e periodicidade diferentes: não confundir IPCA mensal com IPCA acumulado em 12 meses. |
+| [G1 Economia via rss2json](https://g1.globo.com/economia/) | Notícias | Depende de serviço intermediário externo; artigos abrem na fonte original. |
 
----
+**Importante:** O portal não oferece aconselhamento financeiro. Cotações não são garantidamente em tempo real; conferir datas e termos de distribuição de cada fonte antes de uso comercial.
 
-## 🛠️ Tecnologias que utilizei
+## Execução
 
-* **HTML5 e CSS3** (Flexbox, Grid e variáveis CSS)
-* **JavaScript (ES6+)** com `fetch` + `async/await`
-* **Chart.js** para visualização do gráfico
-* **API AwesomeAPI**, que fornece dados financeiros públicos
-* **Google Fonts – Inter**
+Abra `index.html` no navegador ou faça deploy como site estático na Netlify. Não é necessário `npm install` nem build.
 
-Foi um ótimo exercício de arquitetura front-end, componentização, versionamento e refinamento visual.
+Para desenvolvimento, use um servidor estático (por exemplo, `python -m http.server 8000`) e abra `http://localhost:8000`.
 
----
+## Próximas melhorias técnicas
 
-## 🔗 Código e Deploy
+- Migrar integrações para funções serverless, com cache e proteção para chaves.
+- Contratar ou adequar fontes B3 conforme limites, latência e licenciamento.
+- Criar páginas individuais de ativos, busca, filtros e acessibilidade aprimorada.
+- Considerar pipeline editorial autorizado para múltiplas fontes de notícia.
 
-🌐 *Projeto online: https://guidolar.netlify.app
+Desenvolvido como projeto de estudo e informação financeira.

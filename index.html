@@ -1,458 +1,70 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gui Informa - Dashboard Interativo</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #0f172a; /* Azul muito escuro */
-            --card-bg: #1e293b;   /* Azul acinzentado */
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --accent-green: #10b981;
-            --accent-red: #ef4444;
-            --accent-blue: #3b82f6;
-            --border-color: #334155;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-primary);
-            margin: 0;
-            padding: 20px;
-        }
-
-        .container { max-width: 1200px; margin: 0 auto; }
-
-        /* Header */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid var(--border-color);
-        }
-        h1 { margin: 0; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.5px; }
-        .status-badge {
-            background: rgba(16, 185, 129, 0.1);
-            color: var(--accent-green);
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            border: 1px solid rgba(16, 185, 129, 0.2);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .status-dot { height: 8px; width: 8px; background-color: var(--accent-green); border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
-        
-        @keyframes pulse {
-            0% { opacity: 1; }
-            50% { opacity: 0.5; }
-            100% { opacity: 1; }
-        }
-
-        /* Grid Layout */
-        .grid-dashboard {
-            display: grid;
-            grid-template-columns: 2fr 1fr; /* Gráfico ocupa 2/3, Tabelas 1/3 */
-            gap: 20px;
-        }
-        
-        @media (max-width: 900px) {
-            .grid-dashboard { grid-template-columns: 1fr; }
-        }
-
-        /* Cards Genéricos */
-        .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-
-        /* Destaques Superiores */
-        .highlights {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-        .highlight-card h3 { color: var(--text-secondary); font-size: 0.9rem; margin: 0 0 10px 0; font-weight: 400; }
-        .highlight-value { font-size: 1.8rem; font-weight: 600; }
-        .highlight-var { font-size: 0.9rem; margin-top: 5px; font-weight: 500; }
-
-        /* Controles do Gráfico */
-        .chart-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-        .chart-controls {
-            display: flex;
-            gap: 8px;
-            background: rgba(15, 23, 42, 0.5);
-            padding: 4px;
-            border-radius: 8px;
-        }
-        .chart-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-secondary);
-            padding: 6px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: 500;
-            transition: all 0.2s ease;
-        }
-        .chart-btn:hover { color: var(--text-primary); }
-        .chart-btn.active {
-            background-color: var(--accent-blue);
-            color: white;
-            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
-        }
-
-        /* Tabelas */
-        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-        th { text-align: left; color: var(--text-secondary); padding: 12px 0; font-weight: 400; border-bottom: 1px solid var(--border-color); }
-        td { padding: 15px 0; border-bottom: 1px solid rgba(51, 65, 85, 0.5); }
-        .col-price { text-align: right; font-weight: 600; font-family: 'Courier New', monospace; letter-spacing: -0.5px; }
-        .col-var { text-align: right; }
-        
-        /* Notícias (NOVO CSS) */
-        .news-list { list-style: none; padding: 0; margin: 0; }
-        .news-item { 
-            border-bottom: 1px solid rgba(51, 65, 85, 0.5); 
-            padding: 15px 0; 
-            display: flex; 
-            flex-direction: column; 
-            gap: 5px;
-            transition: background 0.2s;
-        }
-        .news-item:last-child { border-bottom: none; padding-bottom: 0; }
-        .news-item:first-child { padding-top: 0; }
-        
-        .news-link { 
-            color: var(--text-primary); 
-            text-decoration: none; 
-            font-weight: 500; 
-            font-size: 0.95rem; 
-            line-height: 1.4;
-        }
-        .news-link:hover { color: var(--accent-blue); }
-        
-        .news-meta { 
-            display: flex; 
-            align-items: center; 
-            gap: 10px; 
-            font-size: 0.75rem; 
-            color: var(--text-secondary); 
-        }
-        .news-tag { 
-            background: rgba(59, 130, 246, 0.1); 
-            color: var(--accent-blue); 
-            padding: 2px 6px; 
-            border-radius: 4px; 
-            font-weight: 600;
-        }
-
-        /* Cores de Variação */
-        .up { color: var(--accent-green); }
-        .down { color: var(--accent-red); }
-
-        /* Footer */
-        footer { margin-top: 40px; text-align: center; color: var(--text-secondary); font-size: 0.8rem; }
-        a { color: var(--accent-blue); text-decoration: none; }
-        a:hover { text-decoration: underline; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1420">
+<meta name="description" content="Gui Informa: acompanhe moedas, criptomoedas, ações, economia e notícias financeiras em um só lugar.">
+<title>Gui Informa — Mercados e economia</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="shortcut icon" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="assets/editorial.css">
 </head>
 <body>
-
-<div class="container">
-    <header>
-        <div>
-            <h1>Gui Informa</h1>
-            <span style="color: var(--text-secondary); font-size: 0.9rem;">Monitoramento Financeiro em Tempo Real</span>
-        </div>
-        <div class="status-badge">
-            <span class="status-dot"></span> Ao vivo
-        </div>
-    </header>
-
-    <div class="highlights">
-        <div class="card highlight-card">
-            <h3>Dólar Comercial</h3>
-            <div class="highlight-value" id="main-usd">---</div>
-            <div class="highlight-var" id="var-usd">---</div>
-        </div>
-        <div class="card highlight-card">
-            <h3>Bitcoin</h3>
-            <div class="highlight-value" id="main-btc">---</div>
-            <div class="highlight-var" id="var-btc">---</div>
-        </div>
-        <div class="card highlight-card">
-            <h3>Euro</h3>
-            <div class="highlight-value" id="main-eur">---</div>
-            <div class="highlight-var" id="var-eur">---</div>
-        </div>
-    </div>
-
-    <div class="grid-dashboard">
-        <!-- Coluna da Esquerda (Gráfico + Notícias) -->
-        <div style="display: flex; flex-direction: column; gap: 20px;">
-            <div class="card">
-                <div class="chart-header">
-                    <h3 style="margin:0;" id="chart-title">Tendência Dólar (30 Dias)</h3>
-                    
-                    <div class="chart-controls">
-                        <button onclick="updateChart('USD-BRL', 'Dólar')" class="chart-btn active">Dólar</button>
-                        <button onclick="updateChart('EUR-BRL', 'Euro')" class="chart-btn">Euro</button>
-                        <button onclick="updateChart('BTC-BRL', 'Bitcoin')" class="chart-btn">Bitcoin</button>
-                    </div>
-                </div>
-                
-                <div style="position: relative; height: 350px; width: 100%;">
-                    <canvas id="marketChart"></canvas>
-                </div>
-            </div>
-
-            <!-- NOVA SEÇÃO DE NOTÍCIAS -->
-            <div class="card">
-                <h3 style="margin-top:0; margin-bottom:15px; color: #fff; display:flex; align-items:center; gap:10px;">
-                    📰 Últimas do Mercado <span style="font-size:0.7rem; color:var(--text-secondary); font-weight:400;">(Fonte: G1 Economia)</span>
-                </h3>
-                <ul id="news-list" class="news-list">
-                    <li style="color: var(--text-secondary); text-align: center; padding: 20px;">Carregando notícias...</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Coluna da Direita (Tabelas) -->
-        <div style="display: flex; flex-direction: column; gap: 20px;">
-            <div class="card">
-                <h3 style="margin-top:0; margin-bottom:15px; color: #fff;">Moedas Globais</h3>
-                <table id="fiat-table">
-                    <thead>
-                        <tr>
-                            <th>Moeda</th>
-                            <th class="col-price">Preço</th>
-                            <th class="col-var">24h %</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-            </div>
-
-            <div class="card">
-                <h3 style="margin-top:0; margin-bottom:15px; color: #fff;">Criptoativos</h3>
-                <table id="crypto-table">
-                    <thead>
-                        <tr>
-                            <th>Ativo</th>
-                            <th class="col-price">Preço</th>
-                            <th class="col-var">24h %</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <footer>
-        Dados fornecidos por <a href="https://docs.awesomeapi.com.br" target="_blank">AwesomeAPI</a> e G1.
-    </footer>
-</div>
-
+<a href="#conteudo" class="skip">Pular para o conteúdo</a>
+<header class="masthead"><div class="shell masthead-inner">
+<a class="brand" href="#inicio" aria-label="Gui Informa, voltar ao início"><span class="brand-symbol"><img src="assets/favicon.svg" alt="" width="42" height="42"></span><span><span class="brand-word">gui<b>.</b>informa</span><span class="brand-sub">MERCADOS & ECONOMIA</span></span></a>
+<nav id="main-nav" class="nav" aria-label="Navegação principal"><a class="active" href="#inicio">Visão geral</a><a href="#bolsa">Bolsa</a><a href="#moedas">Moedas</a><a href="#cripto">Cripto</a><a href="#economia">Economia</a><a href="#noticias">Notícias</a></nav>
+<div class="header-end"><span id="today-label" class="date-chip"></span><button class="mobile-menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menu">☰</button></div>
+</div></header>
+<div class="ticker-wrap"><div class="shell"><div class="ticker" aria-label="Resumo das cotações"><div class="ticker-item"><span><span class="ticker-name">Dólar</span><div class="ticker-value" id="ticker-usd">—</div></span><span class="ticker-change neutral" id="ticker-usd-change">—</span></div><div class="ticker-item"><span><span class="ticker-name">Euro</span><div class="ticker-value" id="ticker-eur">—</div></span><span class="ticker-change neutral" id="ticker-eur-change">—</span></div><div class="ticker-item"><span><span class="ticker-name">Bitcoin</span><div class="ticker-value" id="ticker-btc">—</div></span><span class="ticker-change neutral" id="ticker-btc-change">—</span></div><div class="ticker-item"><span><span class="ticker-name">Ethereum</span><div class="ticker-value" id="ticker-eth">—</div></span><span class="ticker-change neutral" id="ticker-eth-change">—</span></div></div></div></div>
+<main class="shell" id="conteudo">
+<section class="hero" id="inicio"><div class="hero-media" role="img" aria-label="Ilustração editorial do centro financeiro de São Paulo ao anoitecer"></div><div class="hero-intro"><h1>O mundo dos mercados, <em>mais perto.</em></h1><p>Acompanhe câmbio, bolsa, criptoativos e indicadores econômicos em um só lugar.</p></div><div class="hero-note" role="status"><strong id="market-status">Atualizando informações</strong><span id="last-update">Consultando as fontes de dados.</span><br>Preços podem ter atraso conforme a fonte.</div></section>
+<section aria-labelledby="resumo-title"><div class="section-heading"><div><h2 id="resumo-title">Mercados em destaque</h2><p>Cotações em reais e variação informada pela fonte.</p></div><span class="source-note">Fonte: AwesomeAPI</span></div><div class="metric-grid">
+<article class="metric"><div class="metric-top"><span class="metric-name">Dólar comercial</span><span class="metric-code">USD / BRL</span></div><div class="metric-price" id="main-usd">—</div><div class="metric-bottom"><span data-change id="var-usd">—</span><span id="time-usd">Aguardando</span></div></article>
+<article class="metric"><div class="metric-top"><span class="metric-name">Bitcoin</span><span class="metric-code">BTC / BRL</span></div><div class="metric-price" id="main-btc">—</div><div class="metric-bottom"><span data-change id="var-btc">—</span><span id="time-btc">Aguardando</span></div></article>
+<article class="metric"><div class="metric-top"><span class="metric-name">Euro</span><span class="metric-code">EUR / BRL</span></div><div class="metric-price" id="main-eur">—</div><div class="metric-bottom"><span data-change id="var-eur">—</span><span id="time-eur">Aguardando</span></div></article>
+<article class="metric"><div class="metric-top"><span class="metric-name">Ethereum</span><span class="metric-code">ETH / BRL</span></div><div class="metric-price" id="main-eth">—</div><div class="metric-bottom"><span data-change id="var-eth">—</span><span id="time-eth">Aguardando</span></div></article>
+</div></section>
+<section class="section dashboard" aria-label="Gráficos e mercado"><div class="panel"><div class="panel-head"><div><h3>Movimento dos mercados</h3><p class="panel-desc" id="chart-subtitle">Histórico de cotação, em BRL</p></div><div class="button-group" role="group" aria-label="Selecionar ativo"><button type="button" data-asset="USD-BRL" aria-pressed="true">Dólar</button><button type="button" data-asset="EUR-BRL" aria-pressed="false">Euro</button><button type="button" data-asset="BTC-BRL" aria-pressed="false">Bitcoin</button></div></div><div class="chart-row"><span class="chart-amount" id="chart-amount">—</span><span class="source-note" id="chart-state" role="status">Carregando histórico…</span></div><div class="chart-canvas"><canvas id="market-chart" aria-label="Histórico de cotação selecionada" role="img"></canvas></div><div class="panel-head chart-footer"><span>Dados históricos: AwesomeAPI</span><div class="button-group" role="group" aria-label="Período do gráfico"><button type="button" data-days="7" aria-pressed="false">7D</button><button type="button" data-days="30" aria-pressed="true">30D</button><button type="button" data-days="90" aria-pressed="false">90D</button></div></div></div>
+<div class="stack"><section class="panel" id="bolsa" aria-labelledby="bolsa-title"><div class="panel-head"><h3 id="bolsa-title">Bolsa brasileira</h3><span class="source-note">Fonte: brapi</span></div><p class="panel-desc">Ações selecionadas. Cotações podem ter atraso.</p><div class="market-list" id="stocks-list"><div class="empty-state">Consultando cotações da B3…</div></div></section><section class="panel"><h3>Contexto econômico</h3><div class="market-callout"><h4>Além da cotação</h4><p>Compare a evolução das moedas e observe indicadores como Selic e IPCA. Uma cotação isolada não explica todo o movimento do mercado.</p></div><p class="small-copy">Dados de ações podem ter limitações no plano gratuito da fonte. Consulte a data de referência antes de usar os dados.</p></section></div></section>
+<section class="section two-cols" aria-label="Moedas e criptomoedas"><section class="panel" id="moedas"><div class="section-heading"><div><h2>Moedas globais</h2><p>Principais pares em reais</p></div><span class="source-note">AwesomeAPI</span></div><table class="data-table"><thead><tr><th>Moeda</th><th>Cotação</th><th>Variação</th></tr></thead><tbody id="fiat-body"><tr><td colspan="3">Carregando moedas…</td></tr></tbody></table></section><section class="panel" id="cripto"><div class="section-heading"><div><h2>Criptoativos</h2><p>Mercado cripto em BRL</p></div><span class="source-note">AwesomeAPI</span></div><table class="data-table"><thead><tr><th>Ativo</th><th>Cotação</th><th>Variação</th></tr></thead><tbody id="crypto-body"><tr><td colspan="3">Carregando criptoativos…</td></tr></tbody></table></section></section>
+<section class="section" id="economia"><div class="section-heading"><div><h2>Indicadores econômicos</h2><p>Entenda taxas e inflação com suas respectivas referências.</p></div><span class="source-note">Fonte: Banco Central do Brasil (SGS)</span></div><div class="macro-grid"><article class="macro"><div class="macro-label">Taxa Selic meta</div><div class="macro-value" id="selic-value">—</div><div class="macro-detail" id="selic-date">Taxa anual · consultando série 432</div></article><article class="macro"><div class="macro-label">IPCA</div><div class="macro-value" id="ipca-value">—</div><div class="macro-detail" id="ipca-date">Variação mensal · consultando série 433</div></article><article class="macro"><div class="macro-label">IGP-M</div><div class="macro-value" id="igpm-value">—</div><div class="macro-detail" id="igpm-date">Variação mensal · consultando série 189</div></article></div></section>
+<section class="section" id="noticias"><div class="section-heading"><div><h2>Últimas notícias de economia</h2><p>Conteúdo editorial de fonte externa, com link para leitura original.</p></div><span class="source-note">Fonte: G1 Economia</span></div><div class="news-grid" id="news-list"><div class="empty-state">Carregando notícias…</div></div></section>
+<section class="section"><div class="section-heading"><div><h2>Entenda o mercado</h2><p>Conceitos que ajudam a interpretar os números.</p></div></div><div class="learn-grid"><article class="learn-card"><div class="learn-image learn-fx" role="img" aria-label="Ilustração sobre câmbio"></div><div class="learn-content"><span>Câmbio</span><h3>O que faz o dólar subir ou cair?</h3><p>Juros, inflação, fluxo de capital e expectativas influenciam a taxa de câmbio.</p></div></article><article class="learn-card"><div class="learn-image learn-stocks" role="img" aria-label="Ilustração sobre bolsa"></div><div class="learn-content"><span>Bolsa</span><h3>O que é o Ibovespa?</h3><p>É um índice que representa o desempenho de uma carteira teórica de ações negociadas na B3.</p></div></article><article class="learn-card"><div class="learn-image learn-macro" role="img" aria-label="Ilustração sobre economia"></div><div class="learn-content"><span>Economia</span><h3>Como a Selic afeta seu dinheiro?</h3><p>A taxa básica influencia o custo do crédito, o rendimento de investimentos e a atividade econômica.</p></div></article></div></section>
+</main>
+<footer><div class="shell footer-inner"><div><strong class="brand-word">gui<b>.</b>informa</strong><p>Informação financeira acessível, sem ruído desnecessário.</p><p>Fontes: <a href="https://docs.awesomeapi.com.br/" target="_blank" rel="noopener noreferrer">AwesomeAPI</a>, <a href="https://brapi.dev/" target="_blank" rel="noopener noreferrer">brapi</a>, <a href="https://www.bcb.gov.br/" target="_blank" rel="noopener noreferrer">Banco Central</a> e <a href="https://g1.globo.com/economia/" target="_blank" rel="noopener noreferrer">G1 Economia</a>.</p></div><p>As informações são exclusivamente informativas e não representam recomendação de investimento. As fontes podem fornecer dados com atraso ou indisponibilidade. © <span id="year"></span> Gui Informa.</p></div></footer>
 <script>
-    // --- Configurações ---
-    const API_URL_LAST = 'https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL,GBP-BRL,CAD-BRL,JPY-BRL,BTC-BRL,ETH-BRL,LTC-BRL';
-    // URL do RSS do G1 Economia convertido para JSON
-    const NEWS_API_URL = 'https://api.rss2json.com/v1/api.json?rss_url=https://g1.globo.com/dynamo/economia/rss2.xml';
-    
-    const fiatList = ['USDBRL', 'EURBRL', 'GBPBRL', 'CADBRL', 'JPYBRL'];
-    const cryptoList = ['BTCBRL', 'ETHBRL', 'LTCBRL'];
-    let myChart = null;
-
-    // --- Formatadores ---
-    const formatCurrency = (value) => {
-        return parseFloat(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    };
-
-    const getVariationElement = (pct) => {
-        const val = parseFloat(pct);
-        const icon = val >= 0 ? '▲' : '▼';
-        const colorClass = val >= 0 ? 'up' : 'down';
-        return `<span class="${colorClass}" style="font-weight:500;">${icon} ${val.toFixed(2)}%</span>`;
-    };
-
-    // --- Lógica Principal ---
-
-    // 1. Buscar Notícias (NOVO)
-    async function fetchNews() {
-        try {
-            const response = await fetch(NEWS_API_URL);
-            const data = await response.json();
-            
-            const newsList = document.getElementById('news-list');
-            
-            if(data.status === 'ok') {
-                newsList.innerHTML = ''; // Limpa o "Carregando..."
-                
-                // Pega as 4 primeiras notícias
-                data.items.slice(0, 4).forEach(item => {
-                    // Formatar data (ex: 2024-05-20 10:00:00 -> 20/05 às 10:00)
-                    const dateObj = new Date(item.pubDate);
-                    const dateStr = dateObj.toLocaleDateString('pt-BR', {day: '2-digit', month:'2-digit'}) + ' às ' + dateObj.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
-
-                    const li = document.createElement('li');
-                    li.className = 'news-item';
-                    li.innerHTML = `
-                        <a href="${item.link}" target="_blank" class="news-link">${item.title}</a>
-                        <div class="news-meta">
-                            <span class="news-tag">Mercado</span>
-                            <span>${dateStr}</span>
-                        </div>
-                    `;
-                    newsList.appendChild(li);
-                });
-            }
-        } catch (error) {
-            console.error("Erro ao carregar notícias:", error);
-            document.getElementById('news-list').innerHTML = '<li style="padding:15px; text-align:center; color:var(--text-secondary)">Não foi possível carregar as notícias no momento.</li>';
-        }
-    }
-
-    // 2. Atualizar Preços
-    async function fetchData() {
-        try {
-            const response = await fetch(API_URL_LAST);
-            const data = await response.json();
-
-            updateHighlight('main-usd', 'var-usd', data.USDBRL);
-            updateHighlight('main-btc', 'var-btc', data.BTCBRL);
-            updateHighlight('main-eur', 'var-eur', data.EURBRL);
-
-            fillTable('fiat-table', fiatList, data);
-            fillTable('crypto-table', cryptoList, data);
-
-        } catch (error) {
-            console.error("Erro na API:", error);
-        }
-    }
-
-    function updateHighlight(idVal, idVar, item) {
-        document.getElementById(idVal).innerText = formatCurrency(item.bid);
-        document.getElementById(idVar).innerHTML = getVariationElement(item.pctChange);
-    }
-
-    function fillTable(tableId, keys, data) {
-        const tbody = document.querySelector(`#${tableId} tbody`);
-        tbody.innerHTML = ''; 
-
-        keys.forEach(key => {
-            const item = data[key];
-            if(!item) return;
-
-            let name = item.name.split('/')[0];
-            if(name === 'Libra Esterlina') name = 'Libra';
-            if(name === 'Dólar Canadense') name = 'Dólar CAD';
-
-            const row = `
-                <tr>
-                    <td>${name}</td>
-                    <td class="col-price">${formatCurrency(item.bid)}</td>
-                    <td class="col-var">${getVariationElement(item.pctChange)}</td>
-                </tr>
-            `;
-            tbody.innerHTML += row;
-        });
-    }
-
-    // 3. Gráfico Dinâmico
-    async function updateChart(pair, label) {
-        document.querySelectorAll('.chart-btn').forEach(btn => {
-            btn.classList.remove('active');
-            if(btn.innerText === label) btn.classList.add('active');
-        });
-
-        document.getElementById('chart-title').innerText = `Tendência ${label} (30 Dias)`;
-        const ctx = document.getElementById('marketChart').getContext('2d');
-
-        try {
-            const response = await fetch(`https://economia.awesomeapi.com.br/json/daily/${pair}/30`);
-            const rawData = await response.json();
-            
-            const labels = rawData.map(i => new Date(i.timestamp * 1000).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})).reverse();
-            const values = rawData.map(i => i.bid).reverse();
-
-            let gradient = ctx.createLinearGradient(0, 0, 0, 400);
-            gradient.addColorStop(0, 'rgba(59, 130, 246, 0.5)');
-            gradient.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
-
-            if (myChart) { myChart.destroy(); }
-
-            myChart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: `Preço (${label})`,
-                        data: values,
-                        borderColor: '#3b82f6',
-                        borderWidth: 2,
-                        backgroundColor: gradient,
-                        fill: true,
-                        tension: 0.4,
-                        pointRadius: 0,
-                        pointHoverRadius: 6,
-                        pointBackgroundColor: '#3b82f6'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { intersect: false, mode: 'index' },
-                    scales: {
-                        x: { grid: { display: false, color: '#334155' }, ticks: { color: '#94a3b8', font: {size: 11} } },
-                        y: { grid: { color: '#334155', borderDash: [5, 5] }, ticks: { color: '#94a3b8', font: {size: 11} } }
-                    },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#1e293b',
-                            titleColor: '#fff',
-                            bodyColor: '#fff',
-                            borderColor: '#334155',
-                            borderWidth: 1,
-                            padding: 10,
-                            displayColors: false,
-                            callbacks: {
-                                label: function(context) { return Number(context.parsed.y).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'}); }
-                            }
-                        }
-                    }
-                }
-            });
-        } catch (err) { console.error("Erro gráfico", err); }
-    }
-
-    // Inicialização
-    fetchData();
-    fetchNews(); // Chama as notícias
-    updateChart('USD-BRL', 'Dólar');
-    setInterval(fetchData, 30000);
-
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const money=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))?new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:Number(v)<10?4:2}).format(Number(v)):"—";
+const percent=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))?(Number(v)>0?"+":"")+Number(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"%":"—";
+const shortDate=v=>{const d=new Date(v);return Number.isNaN(d.valueOf())?"Data indisponível":d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});};
+const fmtDate=v=>{if(!v)return "Data não informada";const a=v.split("/");return a.length===3?a[0]+"/"+a[1]+"/"+a[2]:v};
+const apiUrl="https://economia.awesomeapi.com.br";
+let quotes={};let selectedAsset="USD-BRL",selectedDays=30,chart=null,chartReq=0;
+function setChange(id,value){const el=$(id);el.textContent=percent(value);el.className=Number(value)>0?"up":Number(value)<0?"down":"neutral";}
+function apiStatus(msg){$("market-status").textContent=msg;document.querySelector(".hero-note").dataset.ok=String(msg==="Cotações consultadas");}
+async function requestJSON(url,timeout=12000){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout);try{const response=await fetch(url,{signal:controller.signal,cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);return await response.json();}finally{clearTimeout(timer);}}
+function quoteStamp(item){const stamp=Number(item.timestamp);if(!Number.isFinite(stamp)||stamp<=0)return "Fonte sem horário";return "Dados "+shortDate(stamp*1000);}
+function renderQuote(code,main,variation,time,ticker){const item=quotes[code];if(!item)return;$(main).textContent=money(item.bid);setChange(variation,item.pctChange);$(time).textContent=quoteStamp(item);if(ticker){$("ticker-"+ticker).textContent=money(item.bid);setChange("ticker-"+ticker+"-change",item.pctChange);}}
+function renderTable(id,arr){const body=$(id);body.replaceChildren();let count=0;for(const [key,name] of arr){const item=quotes[key];if(!item)continue;count++;const row=document.createElement("tr");const a=document.createElement("td"),b=document.createElement("td"),c=document.createElement("td");a.textContent=name;b.textContent=money(item.bid);c.textContent=percent(item.pctChange);c.className=Number(item.pctChange)>0?"up":Number(item.pctChange)<0?"down":"neutral";row.append(a,b,c);body.append(row);}if(!count){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=3;cell.textContent="Dados temporariamente indisponíveis";row.append(cell);body.append(row);}}
+async function fetchQuotes(){try{const result=await requestJSON(apiUrl+"/last/USD-BRL,EUR-BRL,GBP-BRL,CAD-BRL,JPY-BRL,BTC-BRL,ETH-BRL,LTC-BRL");quotes=result;renderQuote("USDBRL","main-usd","var-usd","time-usd","usd");renderQuote("BTCBRL","main-btc","var-btc","time-btc","btc");renderQuote("EURBRL","main-eur","var-eur","time-eur","eur");renderQuote("ETHBRL","main-eth","var-eth","time-eth","eth");renderTable("fiat-body",[["USDBRL","Dólar americano"],["EURBRL","Euro"],["GBPBRL","Libra esterlina"],["CADBRL","Dólar canadense"],["JPYBRL","Iene japonês"]]);renderTable("crypto-body",[["BTCBRL","Bitcoin"],["ETHBRL","Ethereum"],["LTCBRL","Litecoin"]]);if(quotes[selectedAsset.replace("-","")])$("chart-amount").textContent=money(quotes[selectedAsset.replace("-","")].bid);apiStatus("Cotações consultadas");$("last-update").textContent="Consulta realizada em "+shortDate(Date.now())+" · horário dos preços indicado nos cartões.";}catch(error){console.warn("Cotações indisponíveis",error);apiStatus("Falha na atualização");$("last-update").textContent="Não foi possível consultar a fonte agora. Tente novamente mais tarde.";if(!Object.keys(quotes).length){renderTable("fiat-body",[]);renderTable("crypto-body",[]);}}}
+async function updateChart(){const token=++chartReq;const key=selectedAsset.replace("-","");const meta={ "USD-BRL":"Dólar comercial","EUR-BRL":"Euro","BTC-BRL":"Bitcoin" };$("chart-subtitle").textContent=meta[selectedAsset]+" · histórico em reais";$("chart-amount").textContent=quotes[key]?money(quotes[key].bid):"—";$("chart-state").textContent="Carregando histórico…";try{const raw=await requestJSON(apiUrl+"/json/daily/"+selectedAsset+"/"+selectedDays);if(token!==chartReq)return;if(!Array.isArray(raw)||!raw.length)throw Error("Sem histórico");const records=raw.map(item=>({x:Number(item.timestamp)*1000,y:Number(item.bid)})).filter(x=>Number.isFinite(x.x)&&Number.isFinite(x.y)).sort((a,b)=>a.x-b.x);if(!records.length)throw Error("Histórico inválido");if(chart){chart.destroy();chart=null;}if(typeof Chart==="undefined")throw Error("Biblioteca de gráfico indisponível");const canvas=$("market-chart").getContext("2d");const gradient=canvas.createLinearGradient(0,0,0,320);gradient.addColorStop(0,"rgba(102,217,175,.18)");gradient.addColorStop(1,"rgba(102,217,175,0)");chart=new Chart(canvas,{type:"line",data:{labels:records.map(x=>new Date(x.x).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})),datasets:[{data:records.map(x=>x.y),borderColor:"#66d9af",backgroundColor:gradient,borderWidth:2.5,pointRadius:0,pointHoverRadius:4,tension:0,fill:true}]},options:{responsive:true,maintainAspectRatio:false,animation:window.matchMedia("(prefers-reduced-motion: reduce)").matches?false:{duration:220},interaction:{mode:"index",intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>money(ctx.parsed.y)}}},scales:{x:{grid:{display:false},ticks:{color:"#a8b7c9",maxTicksLimit:7}},y:{position:"right",grid:{color:"#2a3a4f"},ticks:{color:"#a8b7c9",callback:v=>Number(v).toLocaleString("pt-BR")}}}}});$("chart-state").textContent=records.length+" registros históricos";}catch(error){if(token!==chartReq)return;console.warn("Histórico indisponível",error);if(chart){chart.destroy();chart=null;}$("chart-state").textContent="Gráfico temporariamente indisponível";}}
+function setupChartButtons(){document.querySelectorAll("[data-asset]").forEach(button=>button.addEventListener("click",()=>{selectedAsset=button.dataset.asset;document.querySelectorAll("[data-asset]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));updateChart();}));document.querySelectorAll("[data-days]").forEach(button=>button.addEventListener("click",()=>{selectedDays=Number(button.dataset.days);document.querySelectorAll("[data-days]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));updateChart();}));}
+async function fetchStocks(){const target=$("stocks-list");try{const data=await requestJSON("https://brapi.dev/api/quote/PETR4,VALE3,ITUB4,MGLU3",13000);if(!Array.isArray(data.results)||!data.results.length)throw Error("Ativos não retornados");target.replaceChildren();data.results.forEach(item=>{const row=document.createElement("div");row.className="market-row";const label=document.createElement("div");const primary=document.createElement("strong");primary.textContent=item.symbol||"Ativo";const subtitle=document.createElement("span");subtitle.className="symbol";subtitle.textContent=(item.shortName||"Ação B3").slice(0,38);label.append(primary,subtitle);const price=document.createElement("span");price.className="price";price.textContent=money(item.regularMarketPrice);const change=document.createElement("span");change.className="variation "+(Number(item.regularMarketChangePercent)>0?"up":Number(item.regularMarketChangePercent)<0?"down":"neutral");change.textContent=percent(item.regularMarketChangePercent);row.append(label,price,change);target.append(row);});}catch(error){console.warn("Ações indisponíveis",error);target.replaceChildren();const item=document.createElement("div");item.className="empty-state";item.textContent="Cotações da bolsa indisponíveis nesta consulta. A fonte pode exigir chave de API ou ter atingido seu limite gratuito.";target.append(item);}}
+async function fetchMacroOne(code,id,detail,suffix){try{const data=await requestJSON("https://api.bcb.gov.br/dados/serie/bcdata.sgs."+code+"/dados/ultimos/1?formato=json",12000);if(!Array.isArray(data)||!data[0])throw Error("Sem informação");const record=data[0];const n=Number(String(record.valor).replace(",","."));if(!Number.isFinite(n))throw Error("Valor inválido");$(id).textContent=n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";$(detail).textContent=suffix+" · referência "+fmtDate(record.data);}catch(error){console.warn("Macro",code,error);$(detail).textContent=suffix+" · fonte indisponível";}}
+async function fetchNews(){const target=$("news-list");try{const feed="https://g1.globo.com/dynamo/economia/rss2.xml";const data=await requestJSON("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed),13000);if(data.status!=="ok"||!Array.isArray(data.items)||!data.items.length)throw Error("Feed indisponível");target.replaceChildren();let count=0;for(const item of data.items){if(count>=6)break;let href;try{href=new URL(item.link);if(!["https:","http:"].includes(href.protocol))continue;}catch{continue;}const card=document.createElement("a");card.className="news-item";card.href=href.href;card.target="_blank";card.rel="noopener noreferrer";const kicker=document.createElement("span");kicker.className="news-kicker";kicker.textContent="G1 Economia";const title=document.createElement("span");title.className="news-title";title.textContent=item.title||"Ler notícia";const time=document.createElement("span");time.className="news-time";time.textContent=shortDate(item.pubDate)+" · Abrir notícia original ↗";card.append(kicker,title,time);target.append(card);count++;}if(!count)throw Error("Nenhuma notícia válida");}catch(error){console.warn("Notícias indisponíveis",error);target.replaceChildren();const msg=document.createElement("div");msg.className="empty-state";msg.textContent="Não foi possível carregar as notícias no momento. Consulte o G1 Economia para acompanhar as atualizações.";target.append(msg);}}
+function setupMenu(){const toggle=$("menu-toggle"),nav=$("main-nav");toggle.addEventListener("click",()=>{const opened=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",String(opened));toggle.setAttribute("aria-label",opened?"Fechar menu":"Abrir menu");});nav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{nav.classList.remove("open");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Abrir menu");nav.querySelectorAll("a").forEach(x=>x.classList.toggle("active",x===link));}));}
+function init(){$("today-label").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"long",year:"numeric"});$("year").textContent=new Date().getFullYear();setupMenu();setupChartButtons();fetchQuotes().then(updateChart);fetchStocks();fetchNews();fetchMacroOne(432,"selic-value","selic-date","Taxa anual");fetchMacroOne(433,"ipca-value","ipca-date","Variação mensal");fetchMacroOne(189,"igpm-value","igpm-date","Variação mensal");setInterval(()=>{if(!document.hidden)fetchQuotes();},120000);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
 </script>
 </body>
 </html>
